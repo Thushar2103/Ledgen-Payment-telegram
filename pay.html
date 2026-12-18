@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pay via UPI — Ledgen</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
+    .card { background: #1e293b; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.4); text-align: center; }
+    h1 { font-size: 20px; margin: 0 0 6px; }
+    .amount { font-size: 32px; font-weight: 800; color: #34d399; margin: 12px 0; }
+    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
+    .btn { display: block; width: 100%; padding: 13px; margin: 8px 0; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; color: #fff; box-sizing: border-box; }
+    .gpay { background: #2563eb; }
+    .phonepe { background: #6d28d9; }
+    .paytm { background: #0284c7; }
+    .any { background: #10b981; }
+    .copy-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 14px; font-size: 13px; color: #cbd5e1; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1 id="pn">Dealer Payment</h1>
+    <div class="amount" id="am">₹0.00</div>
+    <div class="meta" id="meta"></div>
+    <a id="gpay" class="btn gpay" href="#">Pay with Google Pay</a>
+    <a id="phonepe" class="btn phonepe" href="#">Pay with PhonePe</a>
+    <a id="paytm" class="btn paytm" href="#">Pay with Paytm</a>
+    <a id="any" class="btn any" href="#">Open Any UPI App (Android)</a>
+    <div class="copy-box" id="copyUpi">Tap to copy UPI ID</div>
+    <div class="copy-box" id="copyAmt">Tap to copy Amount</div>
+  </div>
+  <script>
+    const q = new URLSearchParams(window.location.search);
+    const pa = q.get('pa') || '';
+    const pn = q.get('pn') || 'Dealer';
+    const am = q.get('am') || '0';
+    const tn = q.get('tn') || '';
+    const query = `pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&am=${encodeURIComponent(am)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+    document.getElementById('pn').textContent = pn;
+    document.getElementById('am').textContent = '₹' + am;
+    document.getElementById('meta').textContent = pa + (tn ? ' • ' + tn : '');
+    document.getElementById('gpay').href = 'tez://upi/pay?' + query;
+    document.getElementById('phonepe').href = 'phonepe://pay?' + query;
+    document.getElementById('paytm').href = 'paytmmp://pay?' + query;
+    document.getElementById('any').href = 'upi://pay?' + query;
+    document.getElementById('copyUpi').onclick = () => { navigator.clipboard.writeText(pa); document.getElementById('copyUpi').textContent = 'Copied UPI: ' + pa; };
+    document.getElementById('copyAmt').onclick = () => { navigator.clipboard.writeText(am); document.getElementById('copyAmt').textContent = 'Copied Amount: ' + am; };
+  </script>
+</body>
+</html>
