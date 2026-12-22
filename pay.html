@@ -3,49 +3,658 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pay via UPI — Ledgen</title>
+  <title>Checkout — Ledgen UPI</title>
   <style>
-    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; padding: 16px; }
-    .card { background: #1e293b; border-radius: 16px; padding: 24px; max-width: 380px; width: 100%; box-shadow: 0 10px 30px rgba(0,0,0,0.4); text-align: center; }
-    h1 { font-size: 20px; margin: 0 0 6px; }
-    .amount { font-size: 32px; font-weight: 800; color: #34d399; margin: 12px 0; }
-    .meta { font-size: 13px; color: #94a3b8; margin-bottom: 18px; }
-    .btn { display: block; width: 100%; padding: 13px; margin: 8px 0; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 14px; color: #fff; box-sizing: border-box; }
-    .gpay { background: #2563eb; }
-    .phonepe { background: #6d28d9; }
-    .paytm { background: #0284c7; }
-    .any { background: #10b981; }
-    .copy-box { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-top: 14px; font-size: 13px; color: #cbd5e1; cursor: pointer; }
+    :root {
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --surface-subtle: #f8fafc;
+      --surface-hover: #f1f5f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #059669;
+      --accent-bright: #10b981;
+      --accent-soft: rgba(5, 150, 105, 0.1);
+      --ring: rgba(5, 150, 105, 0.28);
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-text: #991b1b;
+      --radius-xl: 24px;
+      --radius-lg: 16px;
+      --radius-md: 12px;
+      --radius-sm: 10px;
+      --shadow:
+        0 20px 50px -12px rgba(15, 23, 42, 0.12),
+        0 4px 16px -4px rgba(15, 23, 42, 0.06),
+        0 0 0 1px var(--border);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100%;
+      font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background-image:
+        radial-gradient(ellipse 75% 45% at 50% -10%, rgba(16, 185, 129, 0.12), transparent 65%),
+        radial-gradient(ellipse 60% 45% at 90% 100%, rgba(37, 99, 235, 0.07), transparent 60%);
+    }
+
+    .shell {
+      width: 100%;
+      max-width: 430px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    /* Top trust bar */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 20px;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-subtle);
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 650;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-mark {
+      width: 22px;
+      height: 22px;
+      border-radius: 7px;
+      background: linear-gradient(135deg, #10b981, #047857);
+      display: grid;
+      place-items: center;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 12px;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.25);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 600;
+      border: 1px solid rgba(5, 150, 105, 0.18);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent-bright);
+    }
+
+    .content {
+      padding: 22px 20px 20px;
+    }
+
+    /* Amount hero */
+    .summary {
+      text-align: center;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .merchant-label {
+      font-size: 11.5px;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 600;
+      color: var(--text-subtle);
+      margin-bottom: 6px;
+    }
+
+    .merchant-name {
+      font-size: 17px;
+      font-weight: 650;
+      letter-spacing: -0.015em;
+      margin: 0;
+      color: var(--text);
+    }
+
+    .amount-row {
+      margin-top: 12px;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .currency {
+      font-size: 22px;
+      font-weight: 600;
+      color: var(--text-subtle);
+    }
+
+    .amount {
+      font-size: 42px;
+      font-weight: 750;
+      letter-spacing: -0.03em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .note-pill {
+      margin: 12px auto 0;
+      display: none;
+      max-width: 100%;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .note-pill.visible { display: inline-block; }
+
+    /* Warning banner if pa is missing */
+    .alert {
+      display: none;
+      margin-top: 14px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger-text);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+    .alert.visible { display: block; }
+
+    /* Section headers */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 18px 0 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      letter-spacing: 0.01em;
+    }
+
+    .section-tag {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-subtle);
+    }
+
+    /* Primary CTA */
+    .cta-primary {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      padding: 15px 16px;
+      border-radius: var(--radius-lg);
+      background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+      color: #ffffff;
+      text-decoration: none;
+      font-weight: 650;
+      font-size: 15px;
+      box-shadow: 0 10px 22px -6px rgba(5, 150, 105, 0.38);
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+
+    .cta-primary:hover { filter: brightness(1.04); }
+    .cta-primary:active { transform: scale(0.988); }
+    .cta-primary:focus-visible { outline: 3px solid var(--ring); outline-offset: 2px; }
+
+    .cta-sub {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      opacity: 0.9;
+      margin-top: 2px;
+    }
+
+    /* App grid */
+    .app-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+    }
+
+    .app-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 8px;
+      border-radius: var(--radius-md);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+      font-size: 12px;
+      font-weight: 550;
+      transition: background 0.14s ease, border-color 0.14s ease, transform 0.14s ease, box-shadow 0.14s ease;
+    }
+
+    .app-tile:hover {
+      background: var(--surface);
+      border-color: var(--border-strong);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .app-tile:active { transform: scale(0.97); }
+    .app-tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+    .app-badge {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: -0.02em;
+    }
+
+    .b-gpay { background: linear-gradient(135deg, #4285f4, #1d4ed8); }
+    .b-phonepe { background: linear-gradient(135deg, #7c3aed, #5b21b6); }
+    .b-paytm { background: linear-gradient(135deg, #0ea5e9, #0369a1); }
+    .b-bhim { background: linear-gradient(135deg, #14b8a6, #0f766e); }
+    .b-amazon { background: linear-gradient(135deg, #f59e0b, #b45309); }
+    .b-cred { background: linear-gradient(135deg, #1e293b, #0f172a); }
+    .b-kotak { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .b-icici { background: linear-gradient(135deg, #ea580c, #9a3412); }
+    .b-more { background: var(--accent-soft); color: var(--accent); border: 1px solid rgba(5, 150, 105, 0.25); }
+
+    /* Manual copy cards */
+    .copy-grid {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    .copy-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-subtle);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--border-strong);
+    }
+
+    .copy-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+
+    .copy-meta {
+      text-align: left;
+      min-width: 0;
+    }
+
+    .copy-label {
+      display: block;
+      font-size: 10.5px;
+      font-weight: 600;
+      color: var(--text-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .copy-val {
+      display: block;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12.5px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .copy-chip {
+      font-size: 11.5px;
+      font-weight: 650;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .copy-amt-btn {
+      padding: 0 14px;
+      justify-content: center;
+      width: auto;
+    }
+
+    /* Post-payment confirmation */
+    .verify-row {
+      margin-top: 12px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .btn-ghost {
+      flex: 1;
+      padding: 11px 12px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--surface-subtle);
+      border-color: var(--border-strong);
+      color: var(--text);
+    }
+
+    .status-banner {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      border: 1px solid rgba(5, 150, 105, 0.25);
+      color: #065f46;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+
+    .status-banner.visible { display: block; }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      opacity: 0;
+      pointer-events: none;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: var(--text);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 550;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      transition: opacity 0.18s ease, transform 0.18s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .footer {
+      padding: 12px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11.5px;
+      color: var(--text-subtle);
+      background: var(--surface-subtle);
+    }
+
+    @media (max-width: 420px) {
+      body { padding: 12px; }
+      .amount { font-size: 36px; }
+      .copy-grid { grid-template-columns: 1fr; }
+      .copy-amt-btn { width: 100%; justify-content: space-between; padding: 11px 13px; }
+    }
   </style>
 </head>
 <body>
-  <div class="card">
-    <h1 id="pn">Dealer Payment</h1>
-    <div class="amount" id="am">₹0.00</div>
-    <div class="meta" id="meta"></div>
-    <a id="gpay" class="btn gpay" href="#">Pay with Google Pay</a>
-    <a id="phonepe" class="btn phonepe" href="#">Pay with PhonePe</a>
-    <a id="paytm" class="btn paytm" href="#">Pay with Paytm</a>
-    <a id="any" class="btn any" href="#">Open Any UPI App (Android)</a>
-    <div class="copy-box" id="copyUpi">Tap to copy UPI ID</div>
-    <div class="copy-box" id="copyAmt">Tap to copy Amount</div>
-  </div>
+  <main class="shell" aria-label="UPI Checkout">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">L</span>
+        <span>Ledgen Pay</span>
+      </div>
+      <div class="status-pill">
+        <span class="status-dot" aria-hidden="true"></span>
+        <span>UPI Checkout</span>
+      </div>
+    </div>
+
+    <div class="content">
+      <section class="summary">
+        <div class="merchant-label">Paying merchant</div>
+        <h1 class="merchant-name" id="pn">Dealer Payment</h1>
+        <div class="amount-row" aria-label="Amount due">
+          <span class="currency">₹</span>
+          <span class="amount" id="am">0.00</span>
+        </div>
+        <div class="note-pill" id="notePill"></div>
+        <div class="alert" id="missingAlert" role="alert">
+          No UPI ID (<code>pa</code>) was provided in the payment link. Use a valid checkout URL or verify with the merchant.
+        </div>
+      </section>
+
+      <div class="section-head">
+        <span>Instant UPI intent</span>
+        <span class="section-tag">Zero gateway fee</span>
+      </div>
+
+      <a id="any" class="cta-primary" href="#">
+        <span>
+          Pay with any UPI app
+          <span class="cta-sub">Opens system chooser (Android / supported browsers)</span>
+        </span>
+        <span aria-hidden="true">→</span>
+      </a>
+
+      <div class="section-head">
+        <span>Or choose your app</span>
+        <span class="section-tag">Deep link</span>
+      </div>
+
+      <div class="app-grid" role="group" aria-label="UPI apps">
+        <a id="gpay" class="app-tile" href="#">
+          <span class="app-badge b-gpay">G</span>
+          <span>Google Pay</span>
+        </a>
+        <a id="phonepe" class="app-tile" href="#">
+          <span class="app-badge b-phonepe">Pe</span>
+          <span>PhonePe</span>
+        </a>
+        <a id="paytm" class="app-tile" href="#">
+          <span class="app-badge b-paytm">P</span>
+          <span>Paytm</span>
+        </a>
+        <a id="bhim" class="app-tile" href="#">
+          <span class="app-badge b-bhim">UPI</span>
+          <span>BHIM</span>
+        </a>
+        <a id="amazon" class="app-tile" href="#">
+          <span class="app-badge b-amazon">a</span>
+          <span>Amazon Pay</span>
+        </a>
+        <a id="cred" class="app-tile" href="#">
+          <span class="app-badge b-cred">C</span>
+          <span>CRED</span>
+        </a>
+        <a id="kotak" class="app-tile" href="#">
+          <span class="app-badge b-kotak">811</span>
+          <span>Kotak 811</span>
+        </a>
+        <a id="icici" class="app-tile" href="#">
+          <span class="app-badge b-icici">iM</span>
+          <span>Icici iMobile</span>
+        </a>
+        <a id="anyTile" class="app-tile" href="#">
+          <span class="app-badge b-more">•••</span>
+          <span>All Apps</span>
+        </a>
+      </div>
+
+      <div class="copy-grid">
+        <button type="button" class="copy-btn" id="copyUpi">
+          <span class="copy-meta">
+            <span class="copy-label">UPI ID</span>
+            <span class="copy-val" id="upiDisplay">—</span>
+          </span>
+          <span class="copy-chip" id="upiChip">Copy</span>
+        </button>
+
+        <button type="button" class="copy-btn copy-amt-btn" id="copyAmt">
+          <span class="copy-meta">
+            <span class="copy-label">Amount</span>
+            <span class="copy-val" id="amtDisplay">₹0.00</span>
+          </span>
+          <span class="copy-chip" id="amtChip">Copy</span>
+        </button>
+      </div>
+
+      <div class="status-banner" id="statusBanner" role="status">
+        Payment marked as initiated. If your bank app didn’t open automatically, paste the copied UPI ID and exact amount manually.
+      </div>
+    </div>
+
+    <footer class="footer">
+      <span>NPCI UPI Deep Link</span>
+      <span>256-bit TLS Checkout</span>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
   <script>
     const q = new URLSearchParams(window.location.search);
-    const pa = q.get('pa') || '';
-    const pn = q.get('pn') || 'Dealer';
-    const am = q.get('am') || '0';
-    const tn = q.get('tn') || '';
-    const query = `pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&am=${encodeURIComponent(am)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+    const pa = (q.get('pa') || '').trim();
+    const pn = (q.get('pn') || 'Dealer').trim() || 'Dealer';
+    const rawAm = (q.get('am') || '0').trim();
+    const tn = (q.get('tn') || '').trim();
+
+    const parsedAm = Number.parseFloat(rawAm);
+    const safeAm = Number.isFinite(parsedAm) && parsedAm >= 0 ? parsedAm.toFixed(2) : '0.00';
+    const formattedAm = new Intl.NumberFormat('en-IN', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(Number(safeAm));
+
+    const query = `pa=${encodeURIComponent(pa)}&pn=${encodeURIComponent(pn)}&am=${encodeURIComponent(safeAm)}&cu=INR&tn=${encodeURIComponent(tn)}`;
+
+    const schemes = {
+      any: 'upi://pay?',
+      anyTile: 'upi://pay?',
+      gpay: 'tez://upi/pay?',
+      phonepe: 'phonepe://pay?',
+      paytm: 'paytmmp://pay?',
+      bhim: 'bhim://upi/pay?',
+      amazon: 'amazonpay://upi/pay?',
+      cred: 'credpay://upi/pay?',
+      kotak: 'kotak811://upi/pay?',
+      icici: 'imobileapp://upi/pay?'
+    };
+
     document.getElementById('pn').textContent = pn;
-    document.getElementById('am').textContent = '₹' + am;
-    document.getElementById('meta').textContent = pa + (tn ? ' • ' + tn : '');
-    document.getElementById('gpay').href = 'tez://upi/pay?' + query;
-    document.getElementById('phonepe').href = 'phonepe://pay?' + query;
-    document.getElementById('paytm').href = 'paytmmp://pay?' + query;
-    document.getElementById('any').href = 'upi://pay?' + query;
-    document.getElementById('copyUpi').onclick = () => { navigator.clipboard.writeText(pa); document.getElementById('copyUpi').textContent = 'Copied UPI: ' + pa; };
-    document.getElementById('copyAmt').onclick = () => { navigator.clipboard.writeText(am); document.getElementById('copyAmt').textContent = 'Copied Amount: ' + am; };
+    document.getElementById('am').textContent = formattedAm;
+    document.getElementById('amtDisplay').textContent = `₹${formattedAm}`;
+    document.getElementById('upiDisplay').textContent = pa || 'Not provided';
+
+    const notePill = document.getElementById('notePill');
+    if (tn) {
+      notePill.textContent = `Ref: ${tn}`;
+      notePill.classList.add('visible');
+    }
+
+    if (!pa) {
+      document.getElementById('missingAlert').classList.add('visible');
+    }
+
+    for (const [id, prefix] of Object.entries(schemes)) {
+      const el = document.getElementById(id);
+      if (!el) continue;
+      el.href = prefix + query;
+      if (!pa) {
+        el.setAttribute('aria-disabled', 'true');
+        el.style.opacity = '0.55';
+      }
+    }
+
+    const toastEl = document.getElementById('toast');
+    let toastTimer;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 2200);
+    }
+
+    async function copyText(value, chipId, label) {
+      if (!value) {
+        showToast(`No ${label} available to copy`);
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(value);
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      const chip = document.getElementById(chipId);
+      const prev = chip.textContent;
+      chip.textContent = 'Copied';
+      showToast(`Copied ${label}`);
+      setTimeout(() => { chip.textContent = prev; }, 1800);
+    }
+
+    document.getElementById('copyUpi').addEventListener('click', () => copyText(pa, 'upiChip', 'UPI ID'));
+    document.getElementById('copyAmt').addEventListener('click', () => copyText(safeAm, 'amtChip', 'amount'));
   </script>
 </body>
 </html>
